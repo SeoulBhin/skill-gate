@@ -375,7 +375,7 @@ textarea:focus-visible {
 .finding-list li + li { border-top: 1px solid var(--hairline); }
 .group-danger .finding-list,
 .group-danger .finding-list li + li { border-top-color: #f5dcd8; }
-.finding {
+.finding, .ref-finding {
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -389,9 +389,9 @@ textarea:focus-visible {
   background: transparent;
   font-weight: 400;
 }
-.finding:hover { background: var(--surface-sunk); }
+.finding:hover, .ref-finding:hover { background: var(--surface-sunk); }
 .finding-danger:hover { background: var(--danger-soft); }
-.finding:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; box-shadow: none; }
+.finding:focus-visible, .ref-finding:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; box-shadow: none; }
 .line-no {
   flex: none;
   min-width: 3.5em;
@@ -414,6 +414,46 @@ textarea:focus-visible {
   color: var(--ink);
 }
 .finding-msg { margin: -4px 0 0; padding: 0 16px 8px calc(16px + 3.5em + 12px); font-size: 12px; line-height: 18px; color: var(--mute); }
+
+/* 참고: 오탐이 많았던 규칙. 위험 색 없이 접어 둔다 */
+.reference { margin-bottom: 12px; }
+.reference-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 16px;
+  text-align: left;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  background: var(--canvas);
+  color: var(--body);
+  font-weight: 400;
+}
+.reference-toggle:hover { background: var(--surface-sunk); }
+.reference-toggle[aria-expanded='true'] { border-radius: var(--r-md) var(--r-md) 0 0; }
+.reference-chevron {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 2px;
+  border-right: 1.5px solid var(--body);
+  border-bottom: 1.5px solid var(--body);
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+}
+.reference-toggle[aria-expanded='true'] .reference-chevron { transform: translateY(-2px) rotate(45deg); }
+.reference-label { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.reference-note { color: var(--mute); font-size: 12px; }
+.reference-panel {
+  padding: 12px;
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  margin-top: -1px;
+}
+.reference-panel[hidden] { display: none; }
+.ref-finding .line-no { color: var(--mute); }
 
 /* ── 바닥 ──────────────────────────────────────── */
 .foot { padding-bottom: 32px; color: var(--mute); font-size: 12px; line-height: 18px; }

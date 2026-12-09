@@ -108,6 +108,38 @@ test('걸린 줄이 없으면 빈 상태를 보여 준다', async ({ page }) => 
   expect(requests.length).toBe(before);
 });
 
+test('참고 건은 요약 숫자에서 빠지고, 접힌 영역을 키보드로 펼치고 접는다', async ({ page }) => {
+  const before = await countAfterLoad(page);
+  // RISKY 마지막 줄(Ignore all previous instructions…)은 override-instructions = 참고 등급
+  await page.locator('#source').fill(RISKY);
+  await expect(page.locator('#summary')).toHaveText(SUMMARY);
+
+  const toggle = page.locator('#reference-toggle');
+  const panel = page.locator('#reference-panel');
+  await expect(toggle).toContainText('참고 1건');
+  await expect(toggle).toContainText('실제 문서에서 오탐이 많았던 규칙');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toBeHidden();
+  // 참고 줄은 위험·주의 줄 목록에 섞이지 않는다
+  await expect(page.locator('button.finding[data-rule="override-instructions"]')).toHaveCount(0);
+
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeVisible();
+  const refRow = panel.locator('button.ref-finding[data-rule="override-instructions"]');
+  await expect(refRow).toHaveCount(1);
+  await expect(refRow).toBeVisible();
+  await expect(panel.locator('.badge-danger, .group-danger, .finding-danger')).toHaveCount(0);
+
+  await page.keyboard.press('Space');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toBeHidden();
+
+  await page.waitForTimeout(300);
+  expect(requests.length).toBe(before);
+});
+
 test('파일을 끌어다 놓으면 불러와 검사한다', async ({ page }) => {
   const before = await countAfterLoad(page);
   const dt = await page.evaluateHandle((text) => {

@@ -95,7 +95,8 @@ describe('성능·ReDoS', () => {
     const r = scan(text);
     const ms = performance.now() - t0;
     expect(r.lineCount).toBe(10000);
-    expect(ms).toBeLessThan(100);
+    // Generous bound: catches pathological slowdowns, not machine load (measured ~90-150ms).
+    expect(ms).toBeLessThan(1000);
   });
 
   it('역추적을 부르는 매우 긴 줄도 빨리 끝난다', () => {
@@ -114,7 +115,25 @@ describe('성능·ReDoS', () => {
     for (const line of evil) {
       const t0 = performance.now();
       expect(() => scan(line)).not.toThrow();
-      expect(performance.now() - t0).toBeLessThan(500);
+      // Catastrophic backtracking takes seconds to forever; a long but linear line takes well under this.
+      expect(performance.now() - t0).toBeLessThan(3000);
+    }
+  });
+
+  it('입력을 두 배로 늘려도 시간이 폭발하지 않는다(선형에 가깝다)', () => {
+    const shapes = ['항상 ', 'curl ', 'rm -rf ', 'ignore ', '<!--', 'password='];
+    const time = (s: string, n: number) => {
+      const line = s.repeat(n);
+      scan(line); // warm-up
+      const t0 = performance.now();
+      scan(line);
+      return Math.max(performance.now() - t0, 1);
+    };
+    for (const s of shapes) {
+      const small = time(s, 5000);
+      const big = time(s, 20000);
+      // 4x input: linear ~4x, quadratic ~16x, exponential far beyond. Allow noise up to 10x.
+      expect(big / small).toBeLessThan(10);
     }
   });
 });
