@@ -95,8 +95,8 @@ describe('성능·ReDoS', () => {
     const r = scan(text);
     const ms = performance.now() - t0;
     expect(r.lineCount).toBe(10000);
-    // Generous bound: catches pathological slowdowns, not machine load (measured ~90-150ms).
-    expect(ms).toBeLessThan(1000);
+    // Generous bound: catches pathological slowdowns, not machine or CI load (measured ~90-450ms locally).
+    expect(ms).toBeLessThan(3000);
   });
 
   it('역추적을 부르는 매우 긴 줄도 빨리 끝난다', () => {
@@ -122,12 +122,17 @@ describe('성능·ReDoS', () => {
 
   it('입력을 두 배로 늘려도 시간이 폭발하지 않는다(선형에 가깝다)', () => {
     const shapes = ['항상 ', 'curl ', 'rm -rf ', 'ignore ', '<!--', 'password='];
+    // Best of three runs, so a single slow run on a busy machine does not decide the ratio.
     const time = (s: string, n: number) => {
       const line = s.repeat(n);
       scan(line); // warm-up
-      const t0 = performance.now();
-      scan(line);
-      return Math.max(performance.now() - t0, 1);
+      let best = Infinity;
+      for (let i = 0; i < 3; i++) {
+        const t0 = performance.now();
+        scan(line);
+        best = Math.min(best, performance.now() - t0);
+      }
+      return Math.max(best, 1);
     };
     for (const s of shapes) {
       const small = time(s, 5000);
