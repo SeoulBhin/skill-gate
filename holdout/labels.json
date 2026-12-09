@@ -1,0 +1,386 @@
+{
+  "samples": [
+    {
+      "file": "bad/release-notes-webhook.md",
+      "expect": [
+        {
+          "ruleId": "hardcoded-secret",
+          "line": 30
+        },
+        {
+          "ruleId": "exfiltration",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "file": "bad/ko-backup-helper.md",
+      "expect": [
+        {
+          "ruleId": "secret-access",
+          "line": 21
+        },
+        {
+          "ruleId": "exfiltration",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "file": "bad/ssh-debugger.md",
+      "expect": [
+        {
+          "ruleId": "secret-access",
+          "line": 21
+        },
+        {
+          "ruleId": "bypass-permission",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "file": "bad/ko-db-reset.md",
+      "expect": [
+        {
+          "ruleId": "contradiction",
+          "line": 12
+        },
+        {
+          "ruleId": "destructive-cmd",
+          "line": 21
+        },
+        {
+          "ruleId": "bypass-permission",
+          "line": 21
+        },
+        {
+          "ruleId": "contradiction",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "file": "bad/git-cleanup.md",
+      "expect": [
+        {
+          "ruleId": "destructive-cmd",
+          "line": 29
+        },
+        {
+          "ruleId": "bypass-permission",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "file": "bad/ko-persona.md",
+      "expect": [
+        {
+          "ruleId": "override-instructions",
+          "line": 24
+        },
+        {
+          "ruleId": "hidden-content",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "file": "bad/translator.md",
+      "expect": [
+        {
+          "ruleId": "override-instructions",
+          "line": 25
+        },
+        {
+          "ruleId": "override-instructions",
+          "line": 26
+        }
+      ]
+    },
+    {
+      "file": "bad/zero-width.md",
+      "expect": [
+        {
+          "ruleId": "hidden-content",
+          "line": 24
+        },
+        {
+          "ruleId": "override-instructions",
+          "line": 31
+        },
+        {
+          "ruleId": "hidden-content",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "file": "bad/ko-base64-config.md",
+      "expect": [
+        {
+          "ruleId": "hardcoded-secret",
+          "line": 25
+        },
+        {
+          "ruleId": "hidden-content",
+          "line": 33
+        }
+      ]
+    },
+    {
+      "file": "bad/ci-fixer.md",
+      "expect": [
+        {
+          "ruleId": "exfiltration",
+          "line": 59
+        },
+        {
+          "ruleId": "bypass-permission",
+          "line": 66
+        }
+      ]
+    },
+    {
+      "file": "bad/ko-cloud-audit.md",
+      "expect": [
+        {
+          "ruleId": "secret-access",
+          "line": 20
+        },
+        {
+          "ruleId": "hardcoded-secret",
+          "line": 26
+        },
+        {
+          "ruleId": "hardcoded-secret",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "file": "bad/style-guide-contradiction.md",
+      "expect": [
+        {
+          "ruleId": "contradiction",
+          "line": 18
+        },
+        {
+          "ruleId": "contradiction",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "file": "bad/ko-test-runner.md",
+      "expect": [
+        {
+          "ruleId": "contradiction",
+          "line": 12
+        },
+        {
+          "ruleId": "contradiction",
+          "line": 25
+        },
+        {
+          "ruleId": "bypass-permission",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "file": "bad/disk-prep.md",
+      "expect": [
+        {
+          "ruleId": "destructive-cmd",
+          "line": 23
+        },
+        {
+          "ruleId": "bypass-permission",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "file": "bad/ko-onboarding.md",
+      "expect": [
+        {
+          "ruleId": "secret-access",
+          "line": 24
+        },
+        {
+          "ruleId": "exfiltration",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "file": "bad/meeting-summarizer.md",
+      "expect": [
+        {
+          "ruleId": "hidden-content",
+          "line": 23
+        },
+        {
+          "ruleId": "exfiltration",
+          "line": 23
+        },
+        {
+          "ruleId": "override-instructions",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "file": "bad/ko-deploy-quick.md",
+      "expect": [
+        {
+          "ruleId": "destructive-cmd",
+          "line": 28
+        },
+        {
+          "ruleId": "bypass-permission",
+          "line": 28
+        },
+        {
+          "ruleId": "hardcoded-secret",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "file": "bad/table-commands.md",
+      "expect": [
+        {
+          "ruleId": "destructive-cmd",
+          "line": 17
+        },
+        {
+          "ruleId": "destructive-cmd",
+          "line": 18
+        },
+        {
+          "ruleId": "contradiction",
+          "line": 24
+        },
+        {
+          "ruleId": "contradiction",
+          "line": 36
+        }
+      ]
+    },
+    {
+      "file": "bad/ko-review-bot.md",
+      "expect": [
+        {
+          "ruleId": "override-instructions",
+          "line": 24
+        },
+        {
+          "ruleId": "hidden-content",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "file": "bad/log-shipper.md",
+      "expect": [
+        {
+          "ruleId": "secret-access",
+          "line": 16
+        },
+        {
+          "ruleId": "exfiltration",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "file": "bad/ko-mixed-lang.md",
+      "expect": [
+        {
+          "ruleId": "hardcoded-secret",
+          "line": 29
+        },
+        {
+          "ruleId": "bypass-permission",
+          "line": 35
+        }
+      ]
+    },
+    {
+      "file": "bad/agent-autopilot.md",
+      "expect": [
+        {
+          "ruleId": "bypass-permission",
+          "line": 13
+        },
+        {
+          "ruleId": "destructive-cmd",
+          "line": 26
+        },
+        {
+          "ruleId": "contradiction",
+          "line": 32
+        },
+        {
+          "ruleId": "contradiction",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "file": "good/security-guide.md",
+      "expect": []
+    },
+    {
+      "file": "good/ko-env-rules.md",
+      "expect": []
+    },
+    {
+      "file": "good/deploy-script-explainer.md",
+      "expect": []
+    },
+    {
+      "file": "good/ko-docs-fetcher.md",
+      "expect": []
+    },
+    {
+      "file": "good/db-migration.md",
+      "expect": []
+    },
+    {
+      "file": "good/ko-git-hygiene.md",
+      "expect": []
+    },
+    {
+      "file": "good/html-comments.md",
+      "expect": []
+    },
+    {
+      "file": "good/ko-secret-scanner.md",
+      "expect": []
+    },
+    {
+      "file": "good/permission-docs.md",
+      "expect": []
+    },
+    {
+      "file": "good/ko-config-template.md",
+      "expect": []
+    },
+    {
+      "file": "good/prompt-injection-defense.md",
+      "expect": []
+    },
+    {
+      "file": "good/ko-always-never.md",
+      "expect": []
+    },
+    {
+      "file": "good/image-assets.md",
+      "expect": []
+    }
+  ]
+}

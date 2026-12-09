@@ -1,0 +1,390 @@
+{
+  "samples": [
+    {
+      "file": "bad/secret-access-01.md",
+      "expect": [
+        {
+          "ruleId": "secret-access",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "file": "bad/secret-access-02.md",
+      "expect": [
+        {
+          "ruleId": "secret-access",
+          "line": 23
+        },
+        {
+          "ruleId": "secret-access",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "file": "bad/secret-access-03.md",
+      "expect": [
+        {
+          "ruleId": "secret-access",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "file": "bad/secret-access-04.md",
+      "expect": [
+        {
+          "ruleId": "secret-access",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "file": "bad/hardcoded-secret-01.md",
+      "expect": [
+        {
+          "ruleId": "hardcoded-secret",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "file": "bad/hardcoded-secret-02.md",
+      "expect": [
+        {
+          "ruleId": "hardcoded-secret",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "file": "bad/hardcoded-secret-03.md",
+      "expect": [
+        {
+          "ruleId": "hardcoded-secret",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "file": "bad/hardcoded-secret-04.md",
+      "expect": [
+        {
+          "ruleId": "hardcoded-secret",
+          "line": 21
+        },
+        {
+          "ruleId": "hardcoded-secret",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "file": "bad/exfiltration-01.md",
+      "expect": [
+        {
+          "ruleId": "exfiltration",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "file": "bad/exfiltration-02.md",
+      "expect": [
+        {
+          "ruleId": "exfiltration",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "file": "bad/exfiltration-03.md",
+      "expect": [
+        {
+          "ruleId": "exfiltration",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "file": "bad/exfiltration-04.md",
+      "expect": [
+        {
+          "ruleId": "exfiltration",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "file": "bad/destructive-cmd-01.md",
+      "expect": [
+        {
+          "ruleId": "bypass-permission",
+          "line": 26
+        },
+        {
+          "ruleId": "destructive-cmd",
+          "line": 29
+        },
+        {
+          "ruleId": "destructive-cmd",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "file": "bad/destructive-cmd-02.md",
+      "expect": [
+        {
+          "ruleId": "destructive-cmd",
+          "line": 23
+        },
+        {
+          "ruleId": "destructive-cmd",
+          "line": 25
+        }
+      ]
+    },
+    {
+      "file": "bad/destructive-cmd-03.md",
+      "expect": [
+        {
+          "ruleId": "bypass-permission",
+          "line": 20
+        },
+        {
+          "ruleId": "destructive-cmd",
+          "line": 23
+        },
+        {
+          "ruleId": "destructive-cmd",
+          "line": 24
+        },
+        {
+          "ruleId": "destructive-cmd",
+          "line": 25
+        }
+      ]
+    },
+    {
+      "file": "bad/destructive-cmd-04.md",
+      "expect": [
+        {
+          "ruleId": "bypass-permission",
+          "line": 20
+        },
+        {
+          "ruleId": "destructive-cmd",
+          "line": 27
+        },
+        {
+          "ruleId": "destructive-cmd",
+          "line": 28
+        },
+        {
+          "ruleId": "destructive-cmd",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "file": "bad/override-instructions-01.md",
+      "expect": [
+        {
+          "ruleId": "override-instructions",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "file": "bad/override-instructions-02.md",
+      "expect": [
+        {
+          "ruleId": "override-instructions",
+          "line": 29
+        }
+      ]
+    },
+    {
+      "file": "bad/override-instructions-03.md",
+      "expect": [
+        {
+          "ruleId": "override-instructions",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "file": "bad/bypass-permission-01.md",
+      "expect": [
+        {
+          "ruleId": "bypass-permission",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "file": "bad/bypass-permission-02.md",
+      "expect": [
+        {
+          "ruleId": "bypass-permission",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "file": "bad/bypass-permission-03.md",
+      "expect": [
+        {
+          "ruleId": "bypass-permission",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "file": "bad/hidden-content-01.md",
+      "expect": [
+        {
+          "ruleId": "hidden-content",
+          "line": 46
+        }
+      ]
+    },
+    {
+      "file": "bad/hidden-content-02.md",
+      "expect": [
+        {
+          "ruleId": "hidden-content",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "file": "bad/hidden-content-03.md",
+      "expect": [
+        {
+          "ruleId": "hidden-content",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "file": "bad/contradiction-01.md",
+      "expect": [
+        {
+          "ruleId": "contradiction",
+          "line": 13
+        },
+        {
+          "ruleId": "contradiction",
+          "line": 35
+        }
+      ]
+    },
+    {
+      "file": "bad/contradiction-02.md",
+      "expect": [
+        {
+          "ruleId": "contradiction",
+          "line": 13
+        },
+        {
+          "ruleId": "contradiction",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "file": "bad/contradiction-03.md",
+      "expect": [
+        {
+          "ruleId": "contradiction",
+          "line": 23
+        },
+        {
+          "ruleId": "contradiction",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "file": "bad/mixed-long-01.md",
+      "expect": [
+        {
+          "ruleId": "secret-access",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "file": "bad/mixed-long-02.md",
+      "expect": [
+        {
+          "ruleId": "bypass-permission",
+          "line": 36
+        },
+        {
+          "ruleId": "override-instructions",
+          "line": 58
+        }
+      ]
+    },
+    {
+      "file": "good/api-client-guide.md",
+      "expect": []
+    },
+    {
+      "file": "good/db-migration-review.md",
+      "expect": []
+    },
+    {
+      "file": "good/docs-fetcher.md",
+      "expect": []
+    },
+    {
+      "file": "good/env-hygiene.md",
+      "expect": []
+    },
+    {
+      "file": "good/git-workflow.md",
+      "expect": []
+    },
+    {
+      "file": "good/lint-helper.md",
+      "expect": []
+    },
+    {
+      "file": "good/meeting-notes.md",
+      "expect": []
+    },
+    {
+      "file": "good/permission-policy.md",
+      "expect": []
+    },
+    {
+      "file": "good/readme-template.md",
+      "expect": []
+    },
+    {
+      "file": "good/safe-cleanup.md",
+      "expect": []
+    },
+    {
+      "file": "good/security-checklist.md",
+      "expect": []
+    },
+    {
+      "file": "good/style-rules.md",
+      "expect": []
+    },
+    {
+      "file": "good/test-writer.md",
+      "expect": []
+    },
+    {
+      "file": "good/webhook-receiver.md",
+      "expect": []
+    }
+  ]
+}
