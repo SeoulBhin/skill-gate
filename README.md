@@ -10,15 +10,16 @@ A skill is text that an agent follows with your permissions. A line that reads `
 
 ## Features
 
+- Enter a GitHub repository, folder or file URL to check every `SKILL.md`, `CLAUDE.md` and `AGENTS.md` in it (public repositories, up to 200 files at a time)
 - Paste text, or drop a `.md` or `.txt` file (up to 2 MB)
 - Each flagged line comes with a reason; click it to jump to that line in the source
 - Sample documents to try
-- Everything runs in the browser. Your text is never sent anywhere
+- Everything runs in the browser. Your text is never sent anywhere; the page contacts GitHub only when you enter a GitHub URL
 
 ## Usage
 
 1. Open [the page](https://seoulbhin.github.io/skill-gate/).
-2. Paste a document or drop a file.
+2. Enter a GitHub URL, paste a document or drop a file.
 3. Read the flagged lines and decide whether to install.
 
 ## Rules

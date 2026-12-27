@@ -66,7 +66,7 @@ export function renderIdle(summary: HTMLElement, results: HTMLElement): void {
   summary.textContent = '';
   summary.dataset.state = 'idle';
   results.replaceChildren(
-    el('p', 'empty', '왼쪽에 문서를 붙여넣거나 파일·샘플을 불러오면 바로 검사합니다.'),
+    el('p', 'empty', '왼쪽에 GitHub 주소를 넣거나, 문서를 붙여넣으면 바로 검사합니다.'),
   );
 }
 

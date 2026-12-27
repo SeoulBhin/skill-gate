@@ -195,10 +195,10 @@ button:disabled, select:disabled {
   cursor: not-allowed;
 }
 
-#sample-load { background: var(--ink); color: #ffffff; box-shadow: none; }
-#sample-load:hover { background: #333333; }
-#sample-load:focus-visible { box-shadow: var(--focus-ring); }
-#sample-load:disabled { background: var(--surface-sunk); color: var(--mute); }
+#repo-load { background: var(--ink); color: #ffffff; box-shadow: none; }
+#repo-load:hover { background: #333333; }
+#repo-load:focus-visible { box-shadow: var(--focus-ring); }
+#repo-load:disabled { background: var(--surface-sunk); color: var(--mute); }
 
 button.quiet { box-shadow: none; color: var(--body); margin-left: auto; }
 button.quiet:hover { color: var(--ink); background: var(--surface-sunk); }
@@ -223,6 +223,54 @@ select {
   position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;
 }
 .file-btn input:focus-visible + span { outline: none; box-shadow: inset 0 0 0 1px var(--hairline-strong), var(--focus-ring); }
+
+/* ── GitHub 저장소 ─────────────────────────────── */
+.repo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.repo label { font-size: 13px; font-weight: 600; }
+.repo input {
+  flex: 1 1 200px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+.repo input::placeholder { color: var(--mute); }
+.repo input:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 3px rgba(0, 0, 0, 0.08); }
+#repo-status { min-height: 0; margin: 8px 0 12px; color: var(--body); }
+.repo-files {
+  max-height: 188px;
+  overflow: auto;
+  margin-bottom: 12px;
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.repo-files[hidden] { display: none; }
+.repo-file {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  font-weight: 400;
+  text-align: left;
+}
+.repo-file + .repo-file { border-top: 1px solid var(--hairline); }
+.repo-file[aria-pressed='true'] { background: var(--surface-sunk); font-weight: 600; }
+.repo-file:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; box-shadow: none; }
+.repo-path { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.repo-count { flex: none; color: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums; }
+.repo-count.is-danger { color: var(--danger); font-weight: 600; }
 
 /* ── 입력 칸 ───────────────────────────────────── */
 .drop-zone { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; }
@@ -283,7 +331,7 @@ textarea:focus-visible {
 }
 @media (max-width: 860px) {
   .layout { grid-template-columns: 1fr; }
-  .result-card #results { contain: none; overflow: visible; }
+  .result-card #results { flex: none; contain: none; overflow: visible; }
 }
 
 .summary {

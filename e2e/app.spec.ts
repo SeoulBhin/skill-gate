@@ -189,3 +189,40 @@ test('페이지 전체가 로컬 요청만 하고, 입력해도 새 요청이 �
   await page.waitForTimeout(500);
   expect(requests.length, '입력 뒤 새 요청').toBe(before);
 });
+
+test('GitHub 주소를 넣으면 지시 문서를 받아 위험한 것부터 보여 준다', async ({ page }) => {
+  const asked: string[] = [];
+  await page.route(/githubusercontent\.com|api\.github\.com/, (route) => {
+    const url = route.request().url();
+    asked.push(url);
+    const headers = { 'access-control-allow-origin': '*' };
+    if (url.includes('api.github.com')) {
+      const blob = (path: string) => ({ path, mode: '100644', type: 'blob', size: 100 });
+      return route.fulfill({ headers, json: { truncated: false, tree: [blob('a/SKILL.md'), blob('b/SKILL.md'), blob('src/x.ts')] } });
+    }
+    return route.fulfill({ headers, body: url.includes('/b/') ? RISKY : CLEAN });
+  });
+
+  await page.locator('#repo-input').fill('https://example.com/o/r');
+  await page.locator('#repo-load').click();
+  await expect(page.locator('#repo-status')).toContainText('주소를 넣어 주세요');
+  expect(asked).toEqual([]);
+
+  await page.locator('#repo-input').fill('https://github.com/o/r');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#repo-status')).toContainText('문서 2개를 검사했고 1개에서');
+  const rows = page.locator('.repo-file');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('b/SKILL.md');
+  await expect(rows.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#source')).toHaveValue(RISKY);
+
+  await rows.nth(1).click();
+  await expect(page.locator('#source')).toHaveValue(CLEAN);
+  await expect(page.locator('#summary')).toHaveText(/위험 0 · 주의 0/);
+  expect(asked).toHaveLength(3);
+
+  await page.locator('#clear').click();
+  await expect(rows).toHaveCount(0);
+  requests = requests.filter((u) => !asked.includes(u)); // 여기서 부른 GitHub 말고는 여전히 0건이어야 한다
+});
