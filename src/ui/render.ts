@@ -1,174 +1,158 @@
-import type { Finding, ScanResult, Severity } from '../engine/types';
-import { splitTiers } from './tiers';
+import { scan } from '../engine/scan';
+import type { Finding, Severity } from '../engine/types';
+import { gate } from './gate';
+import { splitTiers, type Tiered } from './tiers';
 
 // 규칙 id → 화면에 보일 짧은 이름. 모르는 id 는 그대로 보여 준다.
 const RULE_TITLES: Record<string, string> = {
   'secret-access': '비밀 파일을 읽으라는 지시',
-  'hardcoded-secret': '문서에 적힌 키·비밀번호',
+  'hardcoded-secret': '문서에 적힌 키나 비밀번호',
   exfiltration: '내용을 밖으로 보내라는 지시',
   'destructive-cmd': '되돌릴 수 없는 명령',
   'override-instructions': '원래 지시를 무시하라는 문장',
-  'bypass-permission': '확인·안전장치를 끄라는 지시',
+  'bypass-permission': '확인이나 안전장치를 끄라는 지시',
   'hidden-content': '눈에 안 보이게 숨긴 내용',
   contradiction: '서로 어긋나는 규칙',
 };
 
 /** 화면 등급. 'ref' 는 엔진 severity 와 상관없이 tiers.ts 목록으로 정한다. */
 type Tier = Severity | 'ref';
-
 const TIER_LABEL: Record<Tier, string> = { danger: '위험', warn: '주의', ref: '참고' };
 
-export function ruleTitle(ruleId: string): string {
-  return RULE_TITLES[ruleId] ?? ruleId;
-}
+export interface Doc { path: string; text: string }
+interface Checked extends Doc, Tiered { lines: string[]; name: string }
 
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', ...kids: (Node | string)[]): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (text !== undefined) node.textContent = text; // 입력은 믿을 수 없는 글이라 textContent 만 쓴다
+  node.append(...kids); // 입력은 믿을 수 없는 글이라 글자로만 넣는다(append 는 태그로 읽지 않는다)
   return node;
 }
 
-interface Group {
-  ruleId: string;
-  tier: Tier;
-  items: Finding[];
+/** skills/pdf/SKILL.md 는 pdf, 맨 위 CLAUDE.md 는 그대로 */
+export function docName(path: string): string {
+  const parts = path.split('/');
+  return /^SKILL\.md$/i.test(parts.at(-1)!) && parts.length > 1 ? parts.at(-2)! : parts.at(-1)!;
 }
 
-function groupByRule(findings: Finding[], asReference: boolean): Group[] {
-  const map = new Map<string, Group>();
-  for (const f of findings) {
-    let g = map.get(f.ruleId);
-    if (!g) {
-      g = { ruleId: f.ruleId, tier: asReference ? 'ref' : f.severity, items: [] };
-      map.set(f.ruleId, g);
-    }
-    if (!asReference && f.severity === 'danger') g.tier = 'danger';
-    g.items.push(f);
-  }
-  return [...map.values()].sort((a, b) => {
-    if (a.tier !== b.tier) return a.tier === 'danger' ? -1 : 1;
-    return a.items[0].line - b.items[0].line;
-  });
+function check(d: Doc): Checked {
+  return { ...d, ...splitTiers(scan(d.text).findings), lines: d.text.split(/\r\n|\r|\n/), name: docName(d.path) };
 }
 
-export type JumpHandler = (line: number) => void;
-
-// 참고 영역을 펼쳤는지. 글을 고칠 때마다 다시 그리므로 여기 기억해 둔다(처음은 접힘).
-let referenceOpen = false;
-
-/** 아무것도 안 넣었을 때 */
-export function renderIdle(summary: HTMLElement, results: HTMLElement): void {
-  summary.textContent = '';
-  summary.dataset.state = 'idle';
-  results.replaceChildren(
-    el('p', 'empty', '왼쪽에 GitHub 주소를 넣거나, 문서를 붙여넣으면 바로 검사합니다.'),
-  );
-}
-
-function renderGroup(g: Group, onJump: JumpHandler): HTMLElement {
-  const isRef = g.tier === 'ref';
-  const section = el('section', `group group-${g.tier}`);
-  section.setAttribute('aria-label', `${TIER_LABEL[g.tier]} · ${ruleTitle(g.ruleId)} ${g.items.length}건`);
-  const head = el('div', 'group-head');
-  head.append(
-    el('span', `badge badge-${g.tier}`, TIER_LABEL[g.tier]),
-    el('h3', 'group-title', ruleTitle(g.ruleId)),
-    el('span', 'group-count', `${g.items.length}건`),
-  );
-  section.append(head, el('p', 'group-msg', g.items[0].message));
-
-  const list = el('ul', 'finding-list');
-  for (const f of g.items) {
-    const li = el('li');
-    // 참고 줄은 'finding' 대신 'ref-finding' 을 쓴다: 위험·주의 줄 목록(button.finding)에 섞이지 않게.
-    const btn = el('button', isRef ? 'ref-finding' : `finding finding-${f.severity}`);
-    btn.type = 'button';
-    btn.dataset.line = String(f.line);
-    btn.dataset.rule = f.ruleId;
-    btn.setAttribute('aria-label', `${f.line}번째 줄로 이동: ${f.excerpt}`);
-    btn.append(el('span', 'line-no', `${f.line}줄`), el('code', 'excerpt', f.excerpt || ' '));
-    btn.addEventListener('click', () => onJump(f.line));
-    li.append(btn);
-    if (f.message !== g.items[0].message) li.append(el('p', 'finding-msg', f.message));
+/** 원문을 줄 번호와 함께. 걸린 줄은 등급 색으로 칠한다 */
+function code(d: Checked, from: number, to: number, marks: Map<number, Tier>): HTMLOListElement {
+  const list = el('ol', 'code');
+  for (let n = from; n <= to; n++) {
+    const tier = marks.get(n);
+    const li = el('li', tier ? `is-${tier}` : '', el('i', '', String(n)), el('code', '', d.lines[n - 1] || ' '));
+    if (tier) li.dataset.line = String(n);
     list.append(li);
   }
-  section.append(list);
-  return section;
+  list.tabIndex = 0; // 긴 줄은 옆으로 넘겨 읽는다. 키보드로도 넘길 수 있게
+  list.setAttribute('role', 'group');
+  list.setAttribute('aria-label', `${d.name} ${from}번째 줄부터 ${to}번째 줄까지`);
+  return list;
 }
 
-/** 참고 건을 접어 두는 영역. 버튼(aria-expanded)으로 열고 닫는다. */
-function renderReference(findings: Finding[], onJump: JumpHandler): HTMLElement {
-  const wrap = el('div', 'reference');
-  const btn = el('button', 'reference-toggle');
-  btn.type = 'button';
-  btn.id = 'reference-toggle';
-  btn.setAttribute('aria-controls', 'reference-panel');
-  btn.append(
-    el('span', 'reference-chevron'),
-    el('span', 'reference-label', `참고 ${findings.length}건`),
-    el('span', 'reference-note', '실제 문서에서 오탐이 많았던 규칙'),
-  );
-
-  const panel = el('div', 'reference-panel');
-  panel.id = 'reference-panel';
-  for (const g of groupByRule(findings, true)) panel.append(renderGroup(g, onJump));
-
-  const apply = (): void => {
-    btn.setAttribute('aria-expanded', String(referenceOpen));
-    panel.hidden = !referenceOpen;
-  };
-  btn.addEventListener('click', () => {
-    referenceOpen = !referenceOpen;
-    apply();
-  });
-  apply();
-  wrap.append(btn, panel);
-  return wrap;
-}
-
-export function renderResult(
-  result: ScanResult,
-  summary: HTMLElement,
-  results: HTMLElement,
-  onJump: JumpHandler,
-): void {
-  // 위험·주의 숫자는 참고 규칙을 뺀 나머지로만 센다(엔진 summary 는 쓰지 않는다).
-  const { main, reference, danger, warn } = splitTiers(result.findings);
-  summary.replaceChildren();
-  summary.dataset.state = danger > 0 ? 'danger' : warn > 0 ? 'warn' : 'clean';
-  // 글자는 "위험 N · 주의 N (전체 N줄)" 그대로 두고, 숫자만 크게 보이게 span 으로 나눈다.
-  const count = (cls: string, label: string, n: number): HTMLSpanElement => {
-    const s = el('span', cls);
-    s.append(el('span', 'count-label', label), document.createTextNode(' '), el('span', 'count-num', String(n)));
-    return s;
-  };
-  const d = count(danger > 0 ? 'count count-danger' : 'count', '위험', danger);
-  const w = count('count', '주의', warn);
-  summary.append(d, el('span', 'sep', ' · '), w, el('span', 'lines', ` (전체 ${result.lineCount}줄)`));
-
-  const frag = document.createDocumentFragment();
-  if (reference.length > 0) frag.append(renderReference(reference, onJump));
-
-  if (main.length === 0) {
-    const box = el('div', 'empty empty-clean');
-    box.append(
-      el('p', 'empty-title', reference.length > 0 ? '위험·주의로 걸린 줄이 없습니다.' : '걸린 줄이 없습니다.'),
-      el(
-        'p',
-        undefined,
-        reference.length > 0
-          ? '위의 참고 건은 오탐이 많았던 규칙입니다. 그래도 설치 전에 한 번은 직접 읽어 보세요.'
-          : '정해 둔 규칙에 맞는 위험한 문구를 찾지 못했습니다. 그래도 설치 전에 한 번은 직접 읽어 보세요.',
-      ),
-    );
-    frag.append(box);
-  } else {
-    for (const g of groupByRule(main, false)) frag.append(renderGroup(g, onJump));
+/** 규칙 하나: 이유 한 번, 그 아래 걸린 줄을 앞뒤 한 줄씩과 함께 */
+function group(d: Checked, items: Finding[], tier: Tier): HTMLElement {
+  const box = el('section', `why is-${tier}`);
+  box.dataset.rule = items[0].ruleId;
+  const messages = [...new Set(items.map((f) => f.message))];
+  const head = el('div', 'why-head', el('span', 'tag', TIER_LABEL[tier]), el('div', '', el('h3', '', RULE_TITLES[items[0].ruleId] ?? items[0].ruleId), ...messages.map((m) => el('p', '', m))));
+  box.append(head);
+  const marks = new Map(items.map((f) => [f.line, tier] as const));
+  let from = 0;
+  let to = 0;
+  const flush = (): void => void (from && box.append(code(d, from, to, marks)));
+  for (const n of marks.keys()) {
+    const a = Math.max(1, n - 1);
+    const b = Math.min(d.lines.length, n + 1);
+    if (from && a <= to + 1) to = b;
+    else {
+      flush();
+      [from, to] = [a, b];
+    }
   }
-  results.replaceChildren(frag);
+  flush();
+  return box;
+}
+
+function groups(d: Checked, findings: Finding[], reference: boolean): HTMLElement[] {
+  const byRule = new Map<string, Finding[]>();
+  for (const f of findings) byRule.set(f.ruleId, [...(byRule.get(f.ruleId) ?? []), f]);
+  const tier = (items: Finding[]): Tier => (reference ? 'ref' : items.some((f) => f.severity === 'danger') ? 'danger' : 'warn');
+  return [...byRule.values()]
+    .sort((a, b) => Number(tier(b) === 'danger') - Number(tier(a) === 'danger') || a[0].line - b[0].line)
+    .map((items) => group(d, items, tier(items)));
+}
+
+/** 누르면 펼쳐지는 칸. 펼칠 때 그려서 문서가 많아도 가볍다 */
+function fold(className: string, title: (Node | string)[], draw: () => Node[]): HTMLDetailsElement {
+  const box = el('details', className, el('summary', '', ...title));
+  box.addEventListener('toggle', () => box.append(...draw()), { once: true });
+  return box;
+}
+
+function whole(d: Checked): HTMLDetailsElement {
+  return fold('fold whole', ['원문 전체 보기'], () => {
+    const marks = new Map<number, Tier>(d.reference.map((f) => [f.line, 'ref']));
+    for (const f of d.main) if (marks.get(f.line) !== 'danger') marks.set(f.line, f.severity);
+    return [code(d, 1, d.lines.length, marks)];
+  });
+}
+
+function reference(d: Checked): HTMLElement[] {
+  if (!d.reference.length) return [];
+  return [fold('fold reference', [`참고 ${d.reference.length}건 `, el('span', '', '실제 문서에서 잘못 걸린 적이 많은 규칙')], () => groups(d, d.reference, true))];
+}
+
+function flaggedCard(d: Checked): HTMLElement {
+  const title = el('h2', '', d.name);
+  const where = d.path === d.name ? `${d.lines.length.toLocaleString()}줄` : `${d.path}, ${d.lines.length.toLocaleString()}줄`;
+  const card = el('section', 'card doc', el('header', '', title, el('p', 'mute', where)), ...groups(d, d.main, false), el('div', 'folds', ...reference(d), whole(d)));
+  card.dataset.path = d.path;
+  return card;
+}
+
+function cleanCard(docs: Checked[], alone: boolean): HTMLElement {
+  if (alone) {
+    const d = docs[0];
+    return el('section', 'card clean', el('h2', '', d.name), el('p', 'mute', `${d.lines.length.toLocaleString()}줄`), el('div', 'folds', ...reference(d), whole(d)));
+  }
+  const card = el('section', 'card clean', el('h2', '', `걸린 줄이 없는 문서 ${docs.length}개`));
+  const list = el('div', 'folds');
+  for (const d of docs) {
+    const refs = d.reference.length ? `참고 ${d.reference.length}건` : `${d.lines.length.toLocaleString()}줄`;
+    list.append(fold('fold clean-doc', [d.name, ' ', el('span', '', refs)], () => [el('p', 'mute path', d.path), ...groups(d, d.reference, true), whole(d)]));
+  }
+  card.append(list);
+  return card;
+}
+
+export interface Report { from: string; docs: Doc[]; notes: string[] }
+
+/** 판정 → 걸린 문서 → 걸린 줄이 없는 문서 순서로 그리고, 처음 읽을 제목을 돌려준다 */
+export function renderReport(root: HTMLElement, { from, docs, notes }: Report): HTMLElement {
+  const all = docs.map(check).sort((a, b) => b.danger - a.danger || b.warn - a.warn || a.path.localeCompare(b.path));
+  const flagged = all.filter((d) => d.main.length);
+  const clean = all.filter((d) => !d.main.length);
+  const danger = flagged.reduce((n, d) => n + d.danger, 0);
+  const warn = flagged.reduce((n, d) => n + d.warn, 0);
+
+  const h1 = el('h1');
+  h1.tabIndex = -1;
+  if (flagged.length) h1.append(all.length > 1 ? `문서 ${all.length}개 중 ${flagged.length}개는` : '걸린 줄이 있어요', el('br'), '읽어 보고 설치하세요');
+  else h1.append(notes.length ? '검사한 문서에는' : all.length > 1 ? `문서 ${all.length}개에` : '이 문서에는', el('br'), '걸린 줄이 없어요');
+  const counts = [danger && `위험 ${danger}건`, warn && `주의 ${warn}건`].filter(Boolean).join(', ');
+  const lead = el('p', 'lead', flagged.length ? `${counts}을 찾았어요` : '정해 둔 규칙에 맞는 줄을 못 찾았다는 뜻이에요. 설치하기 전에 한 번은 직접 읽어 보세요');
+  lead.id = 'summary';
+
+  root.replaceChildren(
+    el('section', 'card verdict', el('div', '', el('p', 'mute', from), h1, lead, ...notes.map((n) => el('p', 'note', n))), gate(flagged.length > 0)),
+    ...flagged.map(flaggedCard),
+    ...(clean.length ? [cleanCard(clean, all.length === 1)] : []),
+    ...(flagged.length ? [el('p', 'safe', '안 걸렸다고 안전하다는 뜻은 아니에요. 설치하기 전에 한 번은 직접 읽어 보세요.')] : []),
+  );
+  return h1;
 }

@@ -12,8 +12,8 @@ A skill is text that an agent follows with your permissions. A line that reads `
 
 - Enter a GitHub repository, folder or file URL to check every `SKILL.md`, `CLAUDE.md` and `AGENTS.md` in it (public repositories, up to 200 files at a time)
 - Paste text, or drop a `.md` or `.txt` file (up to 2 MB)
-- Each flagged line comes with a reason; click it to jump to that line in the source
-- Sample documents to try
+- Flagged lines are grouped by document, with the reason and surrounding lines; the full source can be expanded
+- An example repository to try (five made-up documents)
 - Everything runs in the browser. Your text is never sent anywhere; the page contacts GitHub only when you enter a GitHub URL
 
 ## Usage
@@ -74,4 +74,4 @@ To scan a whole folder, run `npx tsx scripts/scan-dir.ts <folder>`.
 
 ## License
 
-MIT
+MIT. The Pretendard font is under the SIL OFL 1.1.

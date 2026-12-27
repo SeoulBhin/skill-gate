@@ -38,15 +38,15 @@ async function get(url: string, signal: AbortSignal): Promise<Response> {
     return await fetch(url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
   } catch (e) {
     if (signal.aborted) throw e;
-    throw new GitHubError('GitHub에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    throw new GitHubError('GitHub에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
   }
 }
 
 async function getText(a: Address, path: string, signal: AbortSignal): Promise<string> {
   const res = await get(`https://raw.githubusercontent.com/${a.repo}/${encodeURIComponent(a.ref)}/${encode(path)}`, signal);
-  if (!res.ok) throw new GitHubError(res.status === 404 ? '그 파일을 찾지 못했습니다. 주소와 공개 여부를 확인해 주세요.' : `파일을 받지 못했습니다(${res.status}).`);
+  if (!res.ok) throw new GitHubError(res.status === 404 ? '그 파일을 찾지 못했어요. 주소와 공개 여부를 확인해 주세요.' : `파일을 받지 못했어요(${res.status}).`);
   const text = await res.text();
-  if (text.length > MAX_BYTES) throw new GitHubError('파일이 너무 큽니다(2MB까지).');
+  if (text.length > MAX_BYTES) throw new GitHubError('파일이 너무 커요(2MB까지).');
   return text;
 }
 
@@ -54,13 +54,13 @@ interface TreeItem { path: string; type: string; mode: string; size?: number }
 
 export async function fetchDocs(a: Address, signal: AbortSignal, progress: (done: number, total: number) => void): Promise<RepoDocs> {
   if (a.file) {
-    if (!TEXT.test(a.path)) throw new GitHubError('.md 나 .txt 파일만 검사할 수 있습니다.');
+    if (!TEXT.test(a.path)) throw new GitHubError('.md 나 .txt 파일만 검사할 수 있어요.');
     return { files: [{ path: a.path, text: await getText(a, a.path, signal) }], found: 1, failed: 0, partial: false };
   }
   const res = await get(`https://api.github.com/repos/${a.repo}/git/trees/${encodeURIComponent(a.ref)}?recursive=1`, signal);
-  if (res.status === 403 || res.status === 429) throw new GitHubError('GitHub 요청 한도를 넘었습니다(1시간에 60번). 잠시 뒤에 다시 해 주세요.');
-  if (res.status === 409) throw new GitHubError('비어 있는 저장소입니다.');
-  if (!res.ok) throw new GitHubError(res.status === 404 ? '저장소를 찾지 못했습니다. 주소와 공개 여부를 확인해 주세요.' : `저장소를 읽지 못했습니다(${res.status}).`);
+  if (res.status === 403 || res.status === 429) throw new GitHubError('GitHub 요청 한도를 넘었어요(1시간에 60번). 잠시 뒤에 다시 해 주세요.');
+  if (res.status === 409) throw new GitHubError('비어 있는 저장소예요.');
+  if (!res.ok) throw new GitHubError(res.status === 404 ? '저장소를 찾지 못했어요. 주소와 공개 여부를 확인해 주세요.' : `저장소를 읽지 못했어요(${res.status}).`);
   const tree = (await res.json()) as { tree: TreeItem[]; truncated: boolean };
 
   const root = a.path ? `${a.path}/` : '';

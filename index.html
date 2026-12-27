@@ -4,62 +4,51 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com https://raw.githubusercontent.com; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
-    <title>skill-gate · 에이전트 지시 문서 위험 줄 찾기</title>
+    <meta name="description" content="남이 만든 AI 스킬을 설치하기 전에 GitHub 링크를 넣으면 위험한 줄을 찾아 줘요" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d2126'/%3E%3Crect x='6' y='9' width='6' height='16' rx='2' fill='%23f2b92f'/%3E%3Crect x='9' y='11' width='18' height='5' rx='2.5' fill='%23fff'/%3E%3Cpath d='M15 11h3l-2 5h-3zM22 11h3l-2 5h-3z' fill='%23d8412f'/%3E%3C/svg%3E" />
+    <title>skill-gate, 스킬 설치 전에 위험한 줄 찾기</title>
   </head>
-  <body>
+  <body data-view="home">
     <header class="top">
-      <h1>skill-gate</h1>
-      <p class="lead">SKILL.md·CLAUDE.md·AGENTS.md 같은 지시 문서를 넣거나 GitHub 주소를 적으면, 설치하기 전에 살펴볼 위험한 줄을 찾아 줍니다.</p>
-      <p class="privacy" id="privacy">검사는 이 브라우저 안에서만 합니다. 넣은 글은 어디로도 보내지 않고, GitHub 주소를 넣을 때만 GitHub에서 문서를 받아 옵니다.</p>
+      <button type="button" class="logo" id="home">skill-gate</button>
+      <div class="bar-slot" id="top-slot"></div>
+      <a href="https://github.com/SeoulBhin/skill-gate">GitHub</a>
     </header>
 
-    <main class="layout">
-      <section class="card input-card" aria-labelledby="input-title">
-        <h2 id="input-title">검사할 문서</h2>
+    <main class="home" id="view-home">
+      <section class="card start">
+        <div id="start-gate"></div>
+        <h1>설치하기 전에<br />위험한 줄부터 찾아 드려요</h1>
+        <p class="lead">스킬이 있는 GitHub 링크를 넣으면 문서를 전부 찾아서 검사해요</p>
 
-        <div class="repo">
-          <label for="repo-input">GitHub 주소</label>
-          <input type="text" id="repo-input" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="github.com/이름/저장소" />
-          <button type="button" id="repo-load">받아서 검사</button>
-        </div>
-        <p class="status" id="repo-status" role="status"></p>
-        <div class="repo-files" id="repo-files" role="group" aria-label="저장소에서 찾은 문서" hidden></div>
-
-        <div class="controls">
-          <label class="file-btn">
-            <input type="file" id="file-input" accept=".md,.txt,text/markdown,text/plain" />
-            <span>파일 고르기</span>
-          </label>
-          <label class="sr-only" for="sample-select">샘플 고르기</label>
-          <select id="sample-select"></select>
-          <button type="button" id="sample-load">샘플 불러오기</button>
-          <button type="button" id="clear" class="quiet">지우기</button>
+        <div class="bar-slot" id="home-slot">
+          <div class="ask" id="ask">
+            <div class="bar">
+              <label class="sr-only" for="repo-input">GitHub 링크</label>
+              <input type="text" id="repo-input" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="github.com/이름/저장소" />
+              <button type="button" class="go" id="repo-load">검사하기</button>
+            </div>
+            <p class="status" id="status" role="status"></p>
+          </div>
         </div>
 
-        <div class="drop-zone" id="drop-zone">
-          <label for="source" class="sr-only">문서 내용</label>
-          <textarea
-            id="source"
-            wrap="off"
-            spellcheck="false"
-            autocomplete="off"
-            placeholder="여기에 문서 내용을 붙여넣거나, .md·.txt 파일을 끌어다 놓으세요."
-          ></textarea>
-          <div class="drop-hint" id="drop-hint" aria-hidden="true">여기에 놓으면 불러옵니다</div>
+        <div class="ways">
+          <button type="button" class="soft" id="paste-toggle" aria-expanded="false" aria-controls="paste">글 붙여넣기</button>
+          <label class="soft file-btn"><input type="file" id="file-input" accept=".md,.markdown,.txt,text/markdown,text/plain" /><span>파일 고르기</span></label>
+          <button type="button" class="soft" id="example">예시로 해 보기</button>
         </div>
-        <p class="status" id="input-status" role="status"></p>
+
+        <div class="paste" id="paste" hidden>
+          <label for="source">검사할 글</label>
+          <textarea id="source" spellcheck="false" autocomplete="off" placeholder="SKILL.md 내용을 붙여넣어 주세요"></textarea>
+          <button type="button" class="go" id="paste-check">이 글 검사하기</button>
+        </div>
       </section>
-
-      <section class="card result-card" aria-labelledby="result-title">
-        <h2 id="result-title">검사 결과</h2>
-        <p class="summary" id="summary" aria-live="polite"></p>
-        <div id="results"></div>
-      </section>
+      <p class="safe">붙여넣은 글은 이 브라우저를 벗어나지 않아요. 링크를 넣으면 GitHub에서 문서만 받아 와요.</p>
     </main>
 
-    <footer class="foot">
-      <p>판정은 정해진 코드 규칙으로만 합니다. 걸린 줄이 꼭 나쁜 건 아니고, 안 걸렸다고 안전이 보장되지도 않습니다. 직접 한 번 더 읽어 보세요.</p>
-    </footer>
+    <main class="result" id="view-result" hidden></main>
+    <div class="drop-hint" id="drop-hint" aria-hidden="true">여기에 놓으면 검사해요</div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
